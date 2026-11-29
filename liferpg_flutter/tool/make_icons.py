@@ -1,4 +1,4 @@
-"""심기체연 낙관 아이콘 생성: 주홍 바탕 + 흰 心氣體緣 (오른쪽 세로줄부터: 心氣 / 體緣)."""
+"""심기체연 낙관 아이콘 생성: 주홍 바탕 + 흰 心氣體緣 (가로로 왼쪽 위부터: 心氣 / 體緣)."""
 # 사용: pip install pillow && python3 tool/make_icons.py .   (liferpg_flutter 폴더에서)
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -8,8 +8,8 @@ FONT = os.path.join(APP, 'assets/fonts/NotoSerifKR-SemiBold.ttf')
 RED = (0xB8, 0x43, 0x2F, 255)
 INK = (0xFF, 0xF6, 0xEA, 255)
 BIG = 1024
-# 도장 배열: [[左上, 右上], [左下, 右下]] = [[體, 心], [緣, 氣]]
-GRID = [['體', '心'], ['緣', '氣']]
+# 배열: [[左上, 右上], [左下, 右下]] = [[心, 氣], [體, 緣]]
+GRID = [['心', '氣'], ['體', '緣']]
 
 
 def glyphs(size, box):
@@ -60,3 +60,4 @@ save(seal(192, 0.0, 0.62), f'{web}/icons/Icon-maskable-192.png')  # 가장자리
 save(seal(512, 0.0, 0.62), f'{web}/icons/Icon-maskable-512.png')
 save(seal(64, 0.16, 0.78), f'{web}/favicon.png')
 save(seal(512, 0.16, 0.74), os.path.join(APP, 'assets/icon/app_icon_512.png'))
+save(seal(1024, 0.16, 0.74), os.path.join(APP, 'assets/icon/app_icon_1024.png'))  # 블로그·공유용 큰 이미지

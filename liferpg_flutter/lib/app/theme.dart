@@ -371,16 +371,16 @@ class Seal extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.12),
       ),
       child: grid
-          // 도장은 오른쪽 세로줄부터 읽는다: 오른쪽 心·氣, 왼쪽 體·緣
+          // 가로로 왼쪽 위부터 읽는다: 위 心·氣, 아래 體·緣
           ? Column(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [ch(chars[2]), ch(chars[0])]),
+                    children: [ch(chars[0]), ch(chars[1])]),
                 Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [ch(chars[3]), ch(chars[1])]),
+                    children: [ch(chars[2]), ch(chars[3])]),
               ],
             )
           : Center(child: ch(text)),

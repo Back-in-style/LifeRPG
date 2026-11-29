@@ -42,6 +42,8 @@
 - Codespace에 에뮬레이터 없음 → 실기기 확인은 사용자가 해야 함
 
 ## 6. 세션 로그 (최신이 위, 최근 10개만 유지 — 오래된 건 한 줄로 합치거나 삭제)
+- 2026-11-29 · 낙관 배치를 가로 읽기로 고침: 위 心氣 / 아래 體緣 (앱 아이콘·웹 아이콘·앱 안 `Seal` 위젯). 큰 이미지 `liferpg_flutter/assets/icon/app_icon_1024.png`, v3.0.2+4 arm64 APK 재빌드
+- 2026-11-29 · 블로그 개발기 글 개요 `블로그/개요.md` + 스크린샷 `블로그/스크린샷/`(예시 데이터, playwright로 웹 미리보기 캡처). 미커밋
 - 2026-11-29 · 세부스탯 카드: 게이지 막대 제거 → 스탯 숫자만(라벨 없이) 크게·굵게 위로, 그 아래 레벨별 설명문(기울임·회색). 설명문 데이터 `lib/domain/level_descriptions.dart`(원본 `구상/레벨별_설명문.md`, 일치 테스트 `test/domain/level_descriptions_doc_test.dart`), v3.0.1+3
 - 2026-11-27 · 앱 이름 LifeRPG → **심기체연**(Android 라벨·앱 제목·알림·웹), 아이콘을 낙관(주홍 바탕 흰 心氣體緣)으로 — 적응형 아이콘 포함, 생성기 `liferpg_flutter/tool/make_icons.py`. 패키지명 `liferpg`·`com.liferpg`는 그대로(바꾸면 기존 설치와 별개 앱이 됨)
 - 2026-11-27 · 푸시(`b9d3f5a`), debug APK 빌드 → https://probable-couscous-6vwp6p4gvrvxf5744-8080.app.github.dev/liferpg-debug.apk (serve_web.sh가 APK도 같이 서빙)

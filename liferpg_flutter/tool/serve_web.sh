@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 export PATH="$PATH:$HOME/flutter/bin"
 flutter build web --release --no-wasm-dry-run >/dev/null
 pkill -f "http.server $PORT" 2>/dev/null || true
+pkill -f "no_cache_server.py $PORT" 2>/dev/null || true
 # 빌드해 둔 APK가 있으면 같은 주소로 내려받을 수 있게 둔다: <주소>/liferpg-debug.apk
 APK=build/app/outputs/flutter-apk/app-debug.apk
 [ -f "$APK" ] && cp "$APK" build/web/liferpg-debug.apk
@@ -15,4 +16,5 @@ if [ -n "$CODESPACE_NAME" ]; then
 else
   echo "미리보기: http://localhost:$PORT"
 fi
-exec python3 -m http.server "$PORT" --bind 0.0.0.0 -d build/web
+# 캐시 금지 헤더를 붙여 서빙 (안 그러면 브라우저가 예전 main.dart.js를 계속 씀)
+exec python3 tool/no_cache_server.py "$PORT" build/web

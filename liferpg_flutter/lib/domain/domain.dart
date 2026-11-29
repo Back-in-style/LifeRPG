@@ -4,6 +4,7 @@ library;
 export 'briefing.dart';
 export 'format.dart';
 export 'game_engine.dart';
+export 'level_descriptions.dart';
 export 'models/game_state.dart';
 export 'models/log_event.dart';
 export 'models/observation.dart';

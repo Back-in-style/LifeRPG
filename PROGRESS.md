@@ -3,7 +3,7 @@
 > Claude가 **세션 시작 때마다 읽고, 작업이 끝날 때마다 갱신**하는 파일. (세션 시작 훅이 자동으로 이 파일을 컨텍스트에 넣는다)
 > 갱신 규칙은 맨 아래 「갱신 규칙」 참고. 사람이 직접 고쳐도 된다. 고친 내용이 우선한다.
 
-마지막 갱신: 2026-11-27
+마지막 갱신: 2026-11-29
 
 ## 1. 현재 상태
 - 앱: `liferpg_flutter/` — **v2(심기체연) S1~S5 구현 완료**, debug APK 빌드까지 함
@@ -34,12 +34,14 @@
 - 2026-11-27 · 작업 맥락은 이 `PROGRESS.md` 한 곳에서 관리 (세션 시작 훅 + 종료 시 갱신 확인 훅) · 사용자 요청
 
 ## 5. 알려진 문제 · 주의
+- 웹 미리보기가 예전 빌드를 보여 주던 문제: 브라우저 캐시 때문이었음 → `tool/no_cache_server.py`(no-store 헤더)로 서빙하게 고침
 - 웹 미리보기는 메모리 저장소라 새로고침하면 데이터가 사라짐 (정상 동작)
 - drift 코드 생성은 `--build-filter` 없이 전체 빌드하면 멈춤 → `liferpg_flutter/CLAUDE.md` 명령어 참고
 - 위젯 테스트는 "애니메이션 줄이기"를 켜야 함 — 궤도가 계속 돌아 `pumpAndSettle`이 안 끝남
 - Codespace에 에뮬레이터 없음 → 실기기 확인은 사용자가 해야 함
 
 ## 6. 세션 로그 (최신이 위, 최근 10개만 유지 — 오래된 건 한 줄로 합치거나 삭제)
+- 2026-11-29 · 세부스탯 카드: 게이지 막대 제거 → 스탯 숫자만(라벨 없이) 크게·굵게 위로, 그 아래 레벨별 설명문(기울임·회색). 설명문 데이터 `lib/domain/level_descriptions.dart`(원본 `구상/레벨별_설명문.md`, 일치 테스트 `test/domain/level_descriptions_doc_test.dart`), v3.0.1+3
 - 2026-11-27 · 앱 이름 LifeRPG → **심기체연**(Android 라벨·앱 제목·알림·웹), 아이콘을 낙관(주홍 바탕 흰 心氣體緣)으로 — 적응형 아이콘 포함, 생성기 `liferpg_flutter/tool/make_icons.py`. 패키지명 `liferpg`·`com.liferpg`는 그대로(바꾸면 기존 설치와 별개 앱이 됨)
 - 2026-11-27 · 푸시(`b9d3f5a`), debug APK 빌드 → https://probable-couscous-6vwp6p4gvrvxf5744-8080.app.github.dev/liferpg-debug.apk (serve_web.sh가 APK도 같이 서빙)
 - 2026-11-27 · 퀘스트 카드의 분야 원을 한자(心·氣·體·緣)로, 사용자가 고친 `LEVEL_CRITERIA.md` 커밋

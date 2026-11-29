@@ -86,6 +86,7 @@ class SubStatCard extends ConsumerWidget {
     final lc = pal.level(sub.level);
     final idle = daysBetween(sub.lastActiveDate, today);
     final line = sub.demotionLine;
+    final desc = levelDescription(sub.key, sub.level);
     final notes = <Widget>[
       if (sub.isProtected(today))
         _tag(Icons.shield, '보호 ~${sub.protectedUntil}', pal.protect),
@@ -136,18 +137,20 @@ class SubStatCard extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                    value: sub.gauge, minHeight: 10, color: lc),
-              ),
-              const SizedBox(height: 4),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(formatStat(sub.stat),
-                    style: t.labelMedium?.copyWith(color: lc)),
-              ),
+              const SizedBox(height: 10),
+              Text(formatStat(sub.stat),
+                  key: Key('substat_stat_${sub.key}'),
+                  style: t.headlineSmall
+                      ?.copyWith(color: lc, fontWeight: FontWeight.w800)),
+              if (desc != null) ...[
+                const SizedBox(height: 6),
+                Text(desc,
+                    key: Key('substat_desc_${sub.key}'),
+                    style: t.bodyMedium?.copyWith(
+                        fontStyle: FontStyle.italic,
+                        color: Colors.grey,
+                        height: 1.5)),
+              ],
               if (notes.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 4, children: notes),

@@ -12,7 +12,7 @@
 - 디자인 4안(묵향·한지·청자·기본)을 **설정 > 디자인에서 골라 쓰는 기능으로 유지** — 커밋함. 선택은 아직 저장 안 됨(재시작하면 묵향)
 - Claude 연동: 별도 claude.ai 프로젝트가 담당. 키트 `claude/` (AGENT_GUIDE·STATE_FORMAT·UPDATE_FORMAT·LEVEL_CRITERIA·PROJECT_INSTRUCTIONS)
 - 웹 미리보기: `liferpg_flutter/tool/serve_web.sh` → https://probable-couscous-6vwp6p4gvrvxf5744-8080.app.github.dev (포트 8080)
-- 최신 debug APK: 8080 미리보기 주소 + `/liferpg-debug.apk`
+- 최신 APK: 8080 미리보기 주소 + `/liferpg-arm64.apk` (release·arm64, 25MB, debug 키 서명이라 기존 설치 위에 덮어 설치 가능). debug(200MB)는 `/liferpg-debug.apk`
 - 사용자 확인이 필요한 것: 실기기 테스트, 세부스탯 절대 기준(`claude/LEVEL_CRITERIA.md`) 확정
 
 ## 2. 진행 중
@@ -24,6 +24,7 @@
 3. `claude/LEVEL_CRITERIA.md` 사용자 검토·확정
 
 ## 4. 결정 기록 (날짜 · 결정 · 이유)
+- 2026-11-29 · 폰 설치용은 release arm64 단일 APK(~25MB) · debug 200MB는 데이터 부담. 사이드로드는 차등 업데이트 불가
 - 2026-11-27 · 표시 이름은 심기체연, 내부 패키지·applicationId는 liferpg 유지 · 바꾸면 기존 설치 데이터와 이어지지 않음
 - 2026-11-27 · 디자인은 하나로 고르지 않고 4안(묵향 기본·한지·청자·기본)을 설정에서 바꿔 쓰게 둔다 · 사용자: "원할 때 바꿀 수 있게"
 - 2026-11-27 · Claude 대화는 앱에 넣지 않고 **별도 Claude가 복사·붙여넣기로** 연동 (API 직접 연결은 롤백) · 사용자 결정

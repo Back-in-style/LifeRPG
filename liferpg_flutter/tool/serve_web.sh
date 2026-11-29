@@ -11,6 +11,9 @@ pkill -f "no_cache_server.py $PORT" 2>/dev/null || true
 # 빌드해 둔 APK가 있으면 같은 주소로 내려받을 수 있게 둔다: <주소>/liferpg-debug.apk
 APK=build/app/outputs/flutter-apk/app-debug.apk
 [ -f "$APK" ] && cp "$APK" build/web/liferpg-debug.apk
+# 휴대폰용 작은 release APK (~25MB): flutter build apk --release --split-per-abi --target-platform android-arm64
+APK_ARM=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+[ -f "$APK_ARM" ] && cp "$APK_ARM" build/web/liferpg-arm64.apk
 if [ -n "$CODESPACE_NAME" ]; then
   echo "미리보기: https://$CODESPACE_NAME-$PORT.$GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"
 else

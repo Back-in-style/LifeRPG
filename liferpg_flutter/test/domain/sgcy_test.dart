@@ -270,7 +270,7 @@ void main() {
   });
 
   group('롤오버', () {
-    test('일일 만료, 주간은 기한까지 유지', () {
+    test('일일은 날짜가 바뀌어도 마감 전까지 유지, 주간은 기한까지 유지', () {
       var s = GameState.initial(d0);
       s = ok(engine.addQuest(
           s,
@@ -281,10 +281,30 @@ void main() {
           const QuestDraft(kind: QuestKind.weekly, title: 'w', element: 'che'),
           d0));
       s = ok(engine.rollover(s, day(1)));
-      expect(s.quests[0].status, QuestStatus.expired);
+      expect(s.quests[0].isActive, isTrue);
       expect(s.quests[1].isActive, isTrue);
       s = ok(engine.rollover(s, day(7)));
+      expect(s.quests[0].isActive, isTrue);
       expect(s.quests[1].status, QuestStatus.expired);
+    });
+
+    test('자정 넘어서도 일일 완료 가능, 마감하면 남은 일일만 만료', () {
+      var s = GameState.initial(d0);
+      for (final t in ['a', 'b']) {
+        s = ok(engine.addQuest(s,
+            QuestDraft(kind: QuestKind.daily, title: t, element: 'che'), d0));
+      }
+      s = ok(engine.addQuest(
+          s,
+          const QuestDraft(kind: QuestKind.weekly, title: 'w', element: 'che'),
+          d0));
+      s = ok(engine.rollover(s, day(1)));
+      s = ok(engine.completeQuest(s, s.quests[0].id, day(1)));
+      expect(s.quests[0].status, QuestStatus.done);
+      s = ok(engine.closeDaily(s, day(1)));
+      expect(s.quests[1].status, QuestStatus.expired);
+      expect(s.quests[2].isActive, isTrue); // 주간은 그대로
+      expect(engine.closeDaily(s, day(1)).ok, isFalse); // 남은 일일 없음
     });
 
     test('자연 감소: 3일 유예, 4일째부터 기준 스탯 1%/일', () {

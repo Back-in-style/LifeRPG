@@ -52,6 +52,14 @@ abstract final class Labels {
   static String? deadlineText(Quest q, String today) {
     final left = daysLeft(q, today);
     if (left == null) return null;
+    if (q.kind == QuestKind.daily) {
+      // 일일은 날짜가 지나도 마감 전까지 열려 있다.
+      if (left >= 0) return '마감 전까지';
+      final p = q.createdDate.split('-');
+      return p.length == 3
+          ? '${int.parse(p[1])}/${int.parse(p[2])} 일일 · 마감 전'
+          : '마감 전';
+    }
     if (left == 0) return '오늘까지';
     if (left < 0) return '기한 지남';
     return 'D-$left';

@@ -104,6 +104,9 @@ class GameController extends AsyncNotifier<GameState> {
   Future<EngineResult> toggleCheckin(int id) =>
       _run((s, now) => _engine.toggleCheckin(s, id, now));
 
+  Future<EngineResult> closeDaily() =>
+      _run((s, now) => _engine.closeDaily(s, now));
+
   Future<EngineResult> giveUp(int id) =>
       _run((s, now) => _engine.giveUp(s, id, now));
 

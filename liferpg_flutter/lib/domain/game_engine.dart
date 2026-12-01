@@ -82,10 +82,13 @@ class GameEngine {
   }
 
   /// [day]가 시작될 때, 그 전날까지가 기한인 퀘스트를 닫는다.
+  /// 일일 퀘스트는 날짜가 바뀌어도 닫지 않는다 — 사용자가 [closeDaily]로 마감한다
+  /// (폰 반납 뒤·자정 넘어 한 일도 완료 체크할 수 있게).
   void _closeExpired(_Builder b, String day) {
     for (var i = 0; i < b.quests.length; i++) {
       final q = b.quests[i];
       if (!q.isActive || q.deadline == null) continue;
+      if (q.kind == QuestKind.daily) continue;
       if (q.deadline!.compareTo(day) >= 0) continue;
       final closed = addDays(day, -1);
       switch (q.kind) {
@@ -342,6 +345,22 @@ class GameEngine {
         '체크인 ${list.contains(today) ? '' : '취소 '}(${list.length}/${q.requiredDays}): ${q.title}',
         {'quest_id': q.id});
     if (q.isWarning && b.quests[i].checkinsMet) _clearWarning(b, i, today);
+    return b.result();
+  }
+
+  /// 일일 마감: 진행 중인 일일 퀘스트를 모두 만료 처리한다 (벌칙 없음).
+  EngineResult closeDaily(GameState s, DateTime now) {
+    final b = _Builder(s, now);
+    var n = 0;
+    for (var i = 0; i < b.quests.length; i++) {
+      final q = b.quests[i];
+      if (!q.isActive || q.kind != QuestKind.daily) continue;
+      b.quests[i] =
+          q.copyWith(status: QuestStatus.expired, closedDate: b.today);
+      n++;
+    }
+    if (n == 0) return EngineResult(s, error: '마감할 일일 퀘스트가 없습니다');
+    b.log(LogEvent.quest, '일일 퀘스트 마감: 미완료 $n개');
     return b.result();
   }
 

@@ -16,9 +16,10 @@ void main() {
     expect(u.observations.length, 9);
 
     // 퀵 슬립 스킬이 있어야 경고 연결이 의미 있지만, 없어도 적용은 된다.
-    final r = const GameEngine()
-        .applyUpdate(GameState.initial(DateTime(2026, 11, 26, 22)), u,
-            DateTime(2026, 11, 26, 22));
+    final r = const GameEngine().applyUpdate(
+        GameState.initial(DateTime(2026, 11, 26, 22)),
+        u,
+        DateTime(2026, 11, 26, 22));
     expect(r.skipped, isEmpty);
     expect(r.added.length, 7);
     expect(r.state.substat('strength').level, 3);

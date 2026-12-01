@@ -61,6 +61,15 @@ class QuestsScreen extends ConsumerWidget {
                       const SizedBox(width: 6),
                       Text('${QuestKind.labels[kind]} 퀘스트',
                           style: t.titleMedium),
+                      if (kind == QuestKind.daily) ...[
+                        const Spacer(),
+                        OutlinedButton.icon(
+                          key: const Key('close_daily'),
+                          onPressed: () => _closeDaily(context, ref, s),
+                          icon: const Icon(Icons.nightlight_outlined, size: 18),
+                          label: const Text('마감'),
+                        ),
+                      ],
                     ]),
                   ),
                   for (final q in active.where((q) => q.kind == kind))
@@ -93,6 +102,33 @@ class QuestsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 일일 마감 확인 → 남은 일일 퀘스트를 모두 만료 처리.
+Future<void> _closeDaily(
+    BuildContext context, WidgetRef ref, GameState s) async {
+  final left = s.activeQuests.where((q) => q.kind == QuestKind.daily).length;
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('일일 퀘스트 마감'),
+      content: Text('완료하지 않은 일일 퀘스트 $left개가 만료됩니다.\n'
+          '오늘 할 일을 다 체크했나요?'),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소')),
+        FilledButton(
+            key: const Key('close_daily_confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('마감')),
+      ],
+    ),
+  );
+  if (yes != true || !context.mounted) return;
+  final r = await ref.read(gameControllerProvider.notifier).closeDaily();
+  if (!context.mounted) return;
+  showSnack(context, r.error ?? '일일 퀘스트를 마감했어요');
 }
 
 class QuestCard extends ConsumerWidget {

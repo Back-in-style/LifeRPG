@@ -17,7 +17,8 @@ void main() {
         parsed[cur!] = [];
         continue;
       }
-      final row = RegExp(r'^\| (\d) \| \S+ \| "(.+)" \|$').firstMatch(line.trim());
+      final row =
+          RegExp(r'^\| (\d) \| \S+ \| "(.+)" \|$').firstMatch(line.trim());
       if (row != null && cur != null) parsed[cur]!.add(row.group(2)!);
     }
     expect(parsed.keys.toSet(), SgcyConfig.substats.map((s) => s.key).toSet());

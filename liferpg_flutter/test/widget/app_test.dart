@@ -212,23 +212,58 @@ void main() {
     final id = s0.activeQuests.single.id;
     await tester.tap(find.text('등 운동'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('workout_name_0')), '랫풀다운');
+    // 제목 '등 운동' → 부위 '등', 등 운동 버튼만 보인다
+    expect(find.byKey(const Key('workout_quick_0_랫풀다운')), findsOneWidget);
+    expect(find.byKey(const Key('workout_quick_0_스쿼트')), findsNothing);
+    await tester.tap(find.byKey(const Key('workout_quick_0_랫풀다운')));
+    await tester.pumpAndSettle();
+    // 고르면 버튼은 접힌다
+    expect(find.byKey(const Key('workout_quick_0_풀업')), findsNothing);
     await tester.enterText(find.byKey(const Key('workout_kg_0')), '50');
     await tester.enterText(find.byKey(const Key('workout_reps_0')), '12');
     await tester.enterText(find.byKey(const Key('workout_sets_0')), '4');
+    // 새 줄: 부위를 팔로 바꾸면 팔 운동만
     await tester.tap(find.byKey(const Key('workout_add_row')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('workout_name_1')), '턱걸이');
-    await tester.enterText(find.byKey(const Key('workout_reps_1')), '8');
+    await tester.tap(find.byKey(const Key('workout_part_1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('팔').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('workout_quick_1_해머컬')), findsOneWidget);
+    expect(find.byKey(const Key('workout_quick_1_풀업')), findsNothing);
+    // 목록에 없는 운동은 직접 입력
+    await tester.enterText(find.byKey(const Key('workout_name_1')), '케이블 푸시다운');
+    await tester.enterText(find.byKey(const Key('workout_reps_1')), '15');
     await tester.enterText(find.byKey(const Key('workout_sets_1')), '3');
     await tester.pumpAndSettle();
     expect(find.text('총 볼륨 2400kg'), findsOneWidget);
     await tester.tap(find.byKey(const Key('workout_save')));
     await tester.pumpAndSettle();
-    final w = (await repo.load()).questById(id)!.workout;
-    expect(
-        w.map((e) => e.summary), ['랫풀다운 50kg × 12회 × 4세트', '턱걸이 × 8회 × 3세트']);
+    var w = (await repo.load()).questById(id)!.workout;
+    expect(w.map((e) => '${e.part} ${e.summary}'),
+        ['등 랫풀다운 50kg × 12회 × 4세트', '팔 케이블 푸시다운 × 15회 × 3세트']);
     expect(find.text('· 랫풀다운 50kg × 12회 × 4세트'), findsOneWidget);
-    expect(find.byKey(Key('complete_$id')), findsOneWidget);
+
+    // 다음 퀘스트: 직접 적은 운동이 팔 목록에 붙고, 고르면 지난번 숫자가 채워진다
+    await repo.commit(const GameEngine()
+        .addQuest(
+            await repo.load(),
+            const QuestDraft(
+                kind: QuestKind.daily, title: '팔 운동', element: 'che'),
+            fixedNow)
+        .state);
+    await tester.pumpWidget(const SizedBox()); // 새로 열어 저장소에서 다시 읽게
+    await tester.pumpWidget(testApp(repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('퀘스트'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('팔 운동'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('workout_quick_0_케이블 푸시다운')));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, '15'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '3'), findsOneWidget);
+    w = (await repo.load()).questById(id)!.workout;
+    expect(w, hasLength(2));
   });
 }

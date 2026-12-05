@@ -10,9 +10,13 @@ class WorkoutEntry {
     this.kg,
     required this.reps,
     required this.sets,
+    this.part,
   });
 
   final String exercise;
+
+  /// 운동 부위 (`WorkoutCatalog.parts`, 없을 수 있음).
+  final String? part;
   final double? kg;
   final int reps;
   final int sets;
@@ -31,6 +35,7 @@ class WorkoutEntry {
         if (kg != null) 'kg': kg,
         'reps': reps,
         'sets': sets,
+        if (part != null) 'part': part,
       };
 
   static WorkoutEntry? fromJson(Object? v) {
@@ -42,6 +47,7 @@ class WorkoutEntry {
       kg: jDoubleOrNull(j['kg']),
       reps: jInt(j['reps']),
       sets: jInt(j['sets']),
+      part: jStringOrNull(j['part']),
     );
   }
 

@@ -381,6 +381,7 @@ class GameEngine {
             kg: e.kg == null || e.kg! <= 0 ? null : roundTo(e.kg!, 2),
             reps: e.reps < 0 ? 0 : e.reps,
             sets: e.sets < 0 ? 0 : e.sets,
+            part: e.part,
           ),
     ];
     b.quests[i] = q.copyWith(workout: clean);

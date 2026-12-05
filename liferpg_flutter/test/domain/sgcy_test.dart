@@ -458,4 +458,27 @@ void main() {
       expect(engine.setWorkout(s, gi, const [], d0).error, isNotNull);
     });
   });
+
+  test('운동 목록: 제목으로 부위 짐작, 부위별 목록 + 직접 적은 운동', () {
+    expect(WorkoutCatalog.partFromTitle('등 운동'), '등');
+    expect(WorkoutCatalog.partFromTitle('하체날'), '하체');
+    expect(WorkoutCatalog.partFromTitle('등산'), isNull);
+    expect(WorkoutCatalog.partOf('해머컬'), '팔');
+    const q = Quest(
+        id: 1,
+        kind: QuestKind.daily,
+        title: '팔',
+        element: 'che',
+        level: 1,
+        createdDate: '2026-11-26',
+        workout: [
+          WorkoutEntry(exercise: '케이블 푸시다운', reps: 15, sets: 3, part: '팔'),
+          WorkoutEntry(exercise: '해머컬', reps: 10, sets: 3, part: '팔'),
+        ]);
+    final list = WorkoutCatalog.exercisesFor('팔', [q]);
+    expect(list.first, '바벨컬');
+    expect(list.last, '케이블 푸시다운');
+    expect(list.where((e) => e == '해머컬'), hasLength(1));
+    expect(WorkoutCatalog.exercisesFor('등', [q]), isNot(contains('케이블 푸시다운')));
+  });
 }

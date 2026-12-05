@@ -38,7 +38,7 @@ Quest? previousSameTitle(List<Quest> quests, Quest q) {
 }
 
 class _Row {
-  _Row([WorkoutEntry? e])
+  _Row(this.part, [WorkoutEntry? e])
       : name = TextEditingController(text: e?.exercise ?? ''),
         kg = TextEditingController(text: e?.kg == null ? '' : formatG(e!.kg!)),
         reps = TextEditingController(
@@ -52,11 +52,24 @@ class _Row {
   final TextEditingController sets;
   final FocusNode nameFocus = FocusNode();
 
+  /// 부위 ([WorkoutCatalog.parts]).
+  String part;
+
+  /// 빠른 입력: 운동 이름을 넣고, 숫자 칸이 비어 있으면 지난번 기록으로 채운다.
+  void pick(String exercise, WorkoutEntry? last) {
+    name.text = exercise;
+    if (last == null) return;
+    if (kg.text.isEmpty && last.kg != null) kg.text = formatG(last.kg!);
+    if (reps.text.isEmpty && last.reps > 0) reps.text = '${last.reps}';
+    if (sets.text.isEmpty && last.sets > 0) sets.text = '${last.sets}';
+  }
+
   WorkoutEntry toEntry() => WorkoutEntry(
         exercise: name.text.trim(),
         kg: double.tryParse(kg.text.trim().replaceAll(',', '.')),
         reps: int.tryParse(reps.text.trim()) ?? 0,
         sets: int.tryParse(sets.text.trim()) ?? 0,
+        part: part,
       );
 
   void dispose() {
@@ -79,9 +92,25 @@ class WorkoutSheet extends ConsumerStatefulWidget {
 
 class _WorkoutSheetState extends ConsumerState<WorkoutSheet> {
   late final List<_Row> _rows = [
-    for (final w in widget.quest.workout) _Row(w),
-    if (widget.quest.workout.isEmpty) _Row(),
+    for (final w in widget.quest.workout) _newRow(w),
+    if (widget.quest.workout.isEmpty) _newRow(),
   ];
+
+  /// 새 줄의 부위: 기록에 있던 부위 → 운동 이름 → 바로 윗줄 → 퀘스트 제목 → 첫 부위.
+  _Row _newRow([WorkoutEntry? e, String? above]) {
+    final part = e?.part ??
+        (e == null ? null : WorkoutCatalog.partOf(e.exercise)) ??
+        above ??
+        WorkoutCatalog.partFromTitle(widget.quest.title) ??
+        WorkoutCatalog.parts.first;
+    final r = _Row(part, e);
+    // 입력칸에 들어가고 나갈 때 빠른 입력 버튼을 보이고 숨긴다.
+    r.nameFocus.addListener(() {
+      if (mounted) setState(() {});
+    });
+    return r;
+  }
+
   bool _saving = false;
 
   @override
@@ -99,7 +128,7 @@ class _WorkoutSheetState extends ConsumerState<WorkoutSheet> {
       }
       _rows
         ..clear()
-        ..addAll(prev.workout.map(_Row.new));
+        ..addAll([for (final w in prev.workout) _newRow(w)]);
     });
   }
 
@@ -165,7 +194,11 @@ class _WorkoutSheetState extends ConsumerState<WorkoutSheet> {
                       key: ObjectKey(_rows[i]),
                       index: i,
                       row: _rows[i],
-                      names: last.keys.toList(),
+                      names: {
+                        for (final l in WorkoutCatalog.exercises.values) ...l,
+                        ...last.keys,
+                      }.toList(),
+                      quick: WorkoutCatalog.exercisesFor(_rows[i].part, quests),
                       last: last,
                       onChanged: () => setState(() {}),
                       onDelete: () => setState(() {
@@ -176,7 +209,8 @@ class _WorkoutSheetState extends ConsumerState<WorkoutSheet> {
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
                       key: const Key('workout_add_row'),
-                      onPressed: () => setState(() => _rows.add(_Row())),
+                      onPressed: () => setState(() =>
+                          _rows.add(_newRow(null, _rows.lastOrNull?.part))),
                       icon: const Icon(Icons.add),
                       label: const Text('운동 추가'),
                     ),
@@ -212,6 +246,7 @@ class _RowEditor extends StatelessWidget {
     required this.index,
     required this.row,
     required this.names,
+    required this.quick,
     required this.last,
     required this.onChanged,
     required this.onDelete,
@@ -220,6 +255,9 @@ class _RowEditor extends StatelessWidget {
   final int index;
   final _Row row;
   final List<String> names;
+
+  /// 지금 부위의 빠른 입력 목록.
+  final List<String> quick;
   final Map<String, WorkoutEntry> last;
   final VoidCallback onChanged;
   final VoidCallback onDelete;
@@ -227,7 +265,11 @@ class _RowEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final prev = last[row.name.text.trim()];
+    final name = row.name.text.trim();
+    final prev = last[name];
+    final scheme = Theme.of(context).colorScheme;
+    // 빠른 입력 버튼: 이름이 비었거나 입력칸에 있을 때만 (고른 뒤엔 접는다).
+    final showQuick = name.isEmpty || row.nameFocus.hasFocus;
     InputDecoration deco(String label, [String? suffix]) => InputDecoration(
           labelText: label,
           suffixText: suffix,
@@ -259,6 +301,26 @@ class _RowEditor extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
+              SizedBox(
+                width: 84,
+                child: DropdownButtonFormField<String>(
+                  key: Key('workout_part_$index'),
+                  initialValue: row.part,
+                  isDense: true,
+                  isExpanded: true,
+                  decoration: deco('부위'),
+                  items: [
+                    for (final p in WorkoutCatalog.parts)
+                      DropdownMenuItem(value: p, child: Text(p)),
+                  ],
+                  onChanged: (p) {
+                    if (p == null) return;
+                    row.part = p;
+                    onChanged();
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: Autocomplete<String>(
                   textEditingController: row.name,
@@ -274,7 +336,7 @@ class _RowEditor extends StatelessWidget {
                     controller: c,
                     focusNode: focus,
                     onChanged: (_) => onChanged(),
-                    decoration: deco('운동 (예: 랫풀다운)'),
+                    decoration: deco('운동 (직접 입력 가능)'),
                   ),
                 ),
               ),
@@ -284,6 +346,30 @@ class _RowEditor extends StatelessWidget {
                 icon: const Icon(Icons.close, size: 20),
               ),
             ]),
+            if (showQuick && quick.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8, right: 8),
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final ex in quick)
+                      ActionChip(
+                        key: Key('workout_quick_${index}_$ex'),
+                        label: Text(ex),
+                        visualDensity: VisualDensity.compact,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        backgroundColor:
+                            ex == name ? scheme.secondaryContainer : null,
+                        onPressed: () {
+                          row.pick(ex, last[ex]);
+                          row.nameFocus.unfocus();
+                          onChanged();
+                        },
+                      ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.only(right: 8),

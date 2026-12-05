@@ -424,4 +424,38 @@ void main() {
       expect(exportStateJson(s), contains('"format": "sgcy-state"'));
     });
   });
+
+  group('운동 기록', () {
+    test('체 퀘스트에 저장 → JSON 왕복 · 브리핑에 나옴, 다른 요소는 거부', () {
+      var s = ok(engine.addQuest(
+          GameState.initial(d0),
+          const QuestDraft(
+              kind: QuestKind.daily, title: '등 운동', element: 'che'),
+          d0));
+      final id = s.activeQuests.single.id;
+      s = ok(engine.setWorkout(
+          s,
+          id,
+          const [
+            WorkoutEntry(exercise: ' 바벨로우 ', kg: 62.5, reps: 10, sets: 3),
+            WorkoutEntry(exercise: '턱걸이', kg: 0, reps: 8, sets: 3),
+            WorkoutEntry(exercise: '  ', reps: 1, sets: 1),
+          ],
+          d0));
+      final q = s.questById(id)!;
+      expect(q.workout.map((w) => w.summary),
+          ['바벨로우 62.5kg × 10회 × 3세트', '턱걸이 × 8회 × 3세트']);
+      expect(q.workout.first.volume, 1875);
+      final back = GameState.fromJson(s.toJson(), d0);
+      expect(back.questById(id)!.workout, q.workout);
+      expect(buildBriefing(s), contains('운동 기록: 바벨로우 62.5kg × 10회 × 3세트'));
+
+      s = ok(engine.addQuest(
+          s,
+          const QuestDraft(kind: QuestKind.daily, title: '독서', element: 'gi'),
+          d0));
+      final gi = s.activeQuests.firstWhere((q) => q.element == 'gi').id;
+      expect(engine.setWorkout(s, gi, const [], d0).error, isNotNull);
+    });
+  });
 }

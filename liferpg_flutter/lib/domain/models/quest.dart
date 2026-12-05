@@ -1,6 +1,7 @@
 import '../sgcy_config.dart';
 import 'json_helpers.dart';
 import 'skill.dart';
+import 'workout.dart';
 
 enum QuestStatus {
   /// 진행 중.
@@ -62,6 +63,7 @@ class Quest {
     this.status = QuestStatus.active,
     this.closedDate,
     this.source = 'manual',
+    this.workout = const [],
   });
 
   final int id;
@@ -111,6 +113,9 @@ class Quest {
   /// 'manual' | 'claude'
   final String source;
 
+  /// 운동 기록 (체 퀘스트에서 사용자가 입력). 순서 = 입력 순서.
+  final List<WorkoutEntry> workout;
+
   bool get isActive => status == QuestStatus.active;
   bool get isWarning => kind == QuestKind.warning;
   bool get isSpecial => kind == QuestKind.special;
@@ -118,6 +123,9 @@ class Quest {
   bool get checkinsMet => hasCheckins && checkins.length >= requiredDays!;
   double get rewardTotal => rewards.values.fold(0.0, (a, b) => a + b);
   String get kindLabel => QuestKind.labels[kind] ?? kind;
+
+  /// 운동 기록을 남길 수 있는 퀘스트 (체 요소, 경고 제외).
+  bool get isWorkout => element == 'che' && !isWarning;
 
   Quest copyWith({
     String? title,
@@ -127,6 +135,7 @@ class Quest {
     Object? deadline = unset,
     QuestStatus? status,
     Object? closedDate = unset,
+    List<WorkoutEntry>? workout,
   }) =>
       Quest(
         id: id,
@@ -151,6 +160,7 @@ class Quest {
             ? this.closedDate
             : closedDate as String?,
         source: source,
+        workout: workout ?? this.workout,
       );
 
   Map<String, Object?> toJson() => {
@@ -173,6 +183,8 @@ class Quest {
         'status': status.name,
         if (closedDate != null) 'closed_date': closedDate,
         'source': source,
+        if (workout.isNotEmpty)
+          'workout': [for (final w in workout) w.toJson()],
       };
 
   factory Quest.fromJson(Map<String, Object?> j) => Quest(
@@ -195,6 +207,10 @@ class Quest {
         status: QuestStatus.parse(j['status']),
         closedDate: jStringOrNull(j['closed_date']),
         source: jString(j['source'], 'manual'),
+        workout: [
+          for (final w in jList(j['workout']))
+            if (WorkoutEntry.fromJson(w) case final e?) e,
+        ],
       );
 
   @override

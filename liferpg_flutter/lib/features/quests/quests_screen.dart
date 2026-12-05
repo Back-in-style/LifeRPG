@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../app/providers.dart';
 import '../common/async_view.dart';
 import '../common/labels.dart';
+import 'workout_sheet.dart';
 
 /// 퀘스트 — 경고 / 특별 / 주간 / 일일 (진행 중) + 최근 종료.
 class QuestsScreen extends ConsumerWidget {
@@ -85,7 +86,11 @@ class QuestsScreen extends ConsumerWidget {
                         leading: Icon(Labels.kindIcon(q.kind)),
                         title: Text(q.title),
                         subtitle: Text(
-                            '${q.closedDate ?? ''} · ${q.kindLabel} · ${q.status.label}'),
+                            '${q.closedDate ?? ''} · ${q.kindLabel} · ${q.status.label}'
+                            '${q.workout.isEmpty ? '' : '\n${workoutText(q)}'}'),
+                        onTap: q.isWorkout
+                            ? () => showWorkoutSheet(context, q)
+                            : null,
                         trailing: IconButton(
                           tooltip: '기록 삭제',
                           icon: const Icon(Icons.close, size: 18),
@@ -168,98 +173,120 @@ class QuestCard extends ConsumerWidget {
             ? BorderSide(color: SgcyPalette.of(context).warn)
             : BorderSide(color: color.withValues(alpha: 0.4)),
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 6, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 13,
-                  backgroundColor: color.withValues(alpha: 0.25),
-                  child: Text(Labels.elementHanja(q.element),
-                      semanticsLabel: Labels.elementLabel(q.element),
-                      style: TextStyle(
-                          color: color,
-                          fontSize: 13,
-                          fontFamily: SgcyPalette.of(context).wuxia
-                              ? AppTheme.serif
-                              : null,
-                          fontFamilyFallback: const [AppTheme.sans])),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: q.isWorkout ? () => showWorkoutSheet(context, q) : null,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 6, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 13,
+                    backgroundColor: color.withValues(alpha: 0.25),
+                    child: Text(Labels.elementHanja(q.element),
+                        semanticsLabel: Labels.elementLabel(q.element),
+                        style: TextStyle(
+                            color: color,
+                            fontSize: 13,
+                            fontFamily: SgcyPalette.of(context).wuxia
+                                ? AppTheme.serif
+                                : null,
+                            fontFamilyFallback: const [AppTheme.sans])),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(q.title, style: t.titleSmall)),
+                  Text('Lv${q.level}', style: t.labelSmall),
+                  PopupMenuButton<String>(
+                    onSelected: (v) {
+                      if (v == 'giveup') act(() => ctrl.giveUp(q.id), '포기했어요');
+                      if (v == 'delete') {
+                        act(() => ctrl.deleteQuest(q.id), '삭제했어요');
+                      }
+                    },
+                    itemBuilder: (_) => [
+                      if (!q.isWarning)
+                        const PopupMenuItem(value: 'giveup', child: Text('포기')),
+                      if (!q.isWarning)
+                        const PopupMenuItem(value: 'delete', child: Text('삭제')),
+                      if (q.isWarning)
+                        const PopupMenuItem(
+                            enabled: false, child: Text('경고 퀘스트는 체크인으로만 해제')),
+                    ],
+                  ),
+                ],
+              ),
+              if (q.desc.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, right: 8),
+                  child: Text(q.desc, style: t.bodySmall),
                 ),
-                const SizedBox(width: 8),
-                Expanded(child: Text(q.title, style: t.titleSmall)),
-                Text('Lv${q.level}', style: t.labelSmall),
-                PopupMenuButton<String>(
-                  onSelected: (v) {
-                    if (v == 'giveup') act(() => ctrl.giveUp(q.id), '포기했어요');
-                    if (v == 'delete') {
-                      act(() => ctrl.deleteQuest(q.id), '삭제했어요');
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    if (!q.isWarning)
-                      const PopupMenuItem(value: 'giveup', child: Text('포기')),
-                    if (!q.isWarning)
-                      const PopupMenuItem(value: 'delete', child: Text('삭제')),
-                    if (q.isWarning)
-                      const PopupMenuItem(
-                          enabled: false, child: Text('경고 퀘스트는 체크인으로만 해제')),
-                  ],
+              if (details.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, right: 8),
+                  child: Text(details.join(' · '),
+                      style: t.bodySmall?.copyWith(
+                          color: q.isWarning
+                              ? SgcyPalette.of(context).warn
+                              : SgcyPalette.of(context).reward)),
                 ),
+              if (q.workout.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, right: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final w in q.workout)
+                        Text('· ${w.summary}', style: t.bodySmall),
+                    ],
+                  ),
+                ),
+              if (q.hasCheckins) ...[
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: LinearProgressIndicator(
+                      value: q.checkins.length / q.requiredDays!, minHeight: 5),
+                ),
+                Text(
+                    '체크인 ${q.checkins.length}/${q.requiredDays}일 (${q.windowDays}일 중)',
+                    style: t.labelSmall),
               ],
-            ),
-            if (q.desc.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4, right: 8),
-                child: Text(q.desc, style: t.bodySmall),
+              Row(
+                children: [
+                  if (dl != null) Text(dl, style: t.labelSmall),
+                  const Spacer(),
+                  if (q.isWorkout)
+                    TextButton.icon(
+                      key: Key('workout_${q.id}'),
+                      onPressed: () => showWorkoutSheet(context, q),
+                      icon: const Icon(Icons.fitness_center, size: 18),
+                      label: Text(q.workout.isEmpty ? '기록' : '기록 수정'),
+                    ),
+                  if (q.hasCheckins)
+                    TextButton.icon(
+                      key: Key('checkin_${q.id}'),
+                      onPressed: () => act(() => ctrl.toggleCheckin(q.id),
+                          checkedToday ? '체크인 취소' : '오늘 체크인!'),
+                      icon: Icon(checkedToday
+                          ? Icons.check_box
+                          : Icons.check_box_outline_blank),
+                      label: const Text('오늘 지킴'),
+                    ),
+                  if (!q.isWarning)
+                    FilledButton.tonal(
+                      key: Key('complete_${q.id}'),
+                      onPressed: () => act(() => ctrl.completeQuest(q.id),
+                          '완료! ${details.join(' · ')}'),
+                      child: const Text('완료'),
+                    ),
+                  const SizedBox(width: 6),
+                ],
               ),
-            if (details.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4, right: 8),
-                child: Text(details.join(' · '),
-                    style: t.bodySmall?.copyWith(
-                        color: q.isWarning
-                            ? SgcyPalette.of(context).warn
-                            : SgcyPalette.of(context).reward)),
-              ),
-            if (q.hasCheckins) ...[
-              const SizedBox(height: 6),
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: LinearProgressIndicator(
-                    value: q.checkins.length / q.requiredDays!, minHeight: 5),
-              ),
-              Text(
-                  '체크인 ${q.checkins.length}/${q.requiredDays}일 (${q.windowDays}일 중)',
-                  style: t.labelSmall),
             ],
-            Row(
-              children: [
-                if (dl != null) Text(dl, style: t.labelSmall),
-                const Spacer(),
-                if (q.hasCheckins)
-                  TextButton.icon(
-                    key: Key('checkin_${q.id}'),
-                    onPressed: () => act(() => ctrl.toggleCheckin(q.id),
-                        checkedToday ? '체크인 취소' : '오늘 체크인!'),
-                    icon: Icon(checkedToday
-                        ? Icons.check_box
-                        : Icons.check_box_outline_blank),
-                    label: const Text('오늘 지킴'),
-                  ),
-                if (!q.isWarning)
-                  FilledButton.tonal(
-                    key: Key('complete_${q.id}'),
-                    onPressed: () => act(() => ctrl.completeQuest(q.id),
-                        '완료! ${details.join(' · ')}'),
-                    child: const Text('완료'),
-                  ),
-                const SizedBox(width: 6),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );

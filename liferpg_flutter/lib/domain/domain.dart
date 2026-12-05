@@ -12,5 +12,6 @@ export 'models/quest.dart';
 export 'models/skill.dart';
 export 'models/substat.dart';
 export 'models/update_bundle.dart';
+export 'models/workout.dart';
 export 'rules/progression.dart';
 export 'sgcy_config.dart';

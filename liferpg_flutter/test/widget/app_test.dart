@@ -195,4 +195,40 @@ void main() {
     expect((await repo.load()).questById(id)!.checkins, ['2026-11-26']);
     expect(find.text('체크인 1/4일 (5일 중)'), findsOneWidget);
   });
+
+  testWidgets('운동 퀘스트: 눌러서 세부창 → 운동·kg·회·세트 저장', (tester) async {
+    final s0 = const GameEngine()
+        .addQuest(
+            GameState.initial(fixedNow),
+            const QuestDraft(
+                kind: QuestKind.daily, title: '등 운동', element: 'che'),
+            fixedNow)
+        .state;
+    final repo = newRepo(s0);
+    await tester.pumpWidget(testApp(repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('퀘스트'));
+    await tester.pumpAndSettle();
+    final id = s0.activeQuests.single.id;
+    await tester.tap(find.text('등 운동'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('workout_name_0')), '랫풀다운');
+    await tester.enterText(find.byKey(const Key('workout_kg_0')), '50');
+    await tester.enterText(find.byKey(const Key('workout_reps_0')), '12');
+    await tester.enterText(find.byKey(const Key('workout_sets_0')), '4');
+    await tester.tap(find.byKey(const Key('workout_add_row')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('workout_name_1')), '턱걸이');
+    await tester.enterText(find.byKey(const Key('workout_reps_1')), '8');
+    await tester.enterText(find.byKey(const Key('workout_sets_1')), '3');
+    await tester.pumpAndSettle();
+    expect(find.text('총 볼륨 2400kg'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('workout_save')));
+    await tester.pumpAndSettle();
+    final w = (await repo.load()).questById(id)!.workout;
+    expect(
+        w.map((e) => e.summary), ['랫풀다운 50kg × 12회 × 4세트', '턱걸이 × 8회 × 3세트']);
+    expect(find.text('· 랫풀다운 50kg × 12회 × 4세트'), findsOneWidget);
+    expect(find.byKey(Key('complete_$id')), findsOneWidget);
+  });
 }

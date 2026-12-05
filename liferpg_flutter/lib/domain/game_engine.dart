@@ -6,6 +6,7 @@ import 'models/quest.dart';
 import 'models/skill.dart';
 import 'models/substat.dart';
 import 'models/update_bundle.dart';
+import 'models/workout.dart';
 import 'rules/progression.dart';
 import 'rules/progression.dart' as prog show changeStat;
 import 'sgcy_config.dart';
@@ -361,6 +362,30 @@ class GameEngine {
     }
     if (n == 0) return EngineResult(s, error: '마감할 일일 퀘스트가 없습니다');
     b.log(LogEvent.quest, '일일 퀘스트 마감: 미완료 $n개');
+    return b.result();
+  }
+
+  /// 운동 기록 저장 (덮어쓰기). 진행 중이든 끝났든 고칠 수 있다.
+  EngineResult setWorkout(
+      GameState s, int id, List<WorkoutEntry> entries, DateTime now) {
+    final b = _Builder(s, now);
+    final i = b.quests.indexWhere((q) => q.id == id);
+    if (i < 0) return EngineResult(s, error: '퀘스트가 없습니다');
+    final q = b.quests[i];
+    if (!q.isWorkout) return EngineResult(s, error: '운동 기록을 남길 수 없는 퀘스트입니다');
+    final clean = [
+      for (final e in entries)
+        if (e.exercise.trim().isNotEmpty)
+          WorkoutEntry(
+            exercise: e.exercise.trim(),
+            kg: e.kg == null || e.kg! <= 0 ? null : roundTo(e.kg!, 2),
+            reps: e.reps < 0 ? 0 : e.reps,
+            sets: e.sets < 0 ? 0 : e.sets,
+          ),
+    ];
+    b.quests[i] = q.copyWith(workout: clean);
+    b.log(LogEvent.quest, '운동 기록 (${clean.length}종목): ${q.title}',
+        {'quest_id': q.id});
     return b.result();
   }
 

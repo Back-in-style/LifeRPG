@@ -97,6 +97,7 @@ String buildBriefing(GameState s, {int recentObservations = 20}) {
     for (final q in recentClosed) {
       b.writeln(
           '- ${q.closedDate} [${q.kindLabel}·${q.status.label}] ${q.title}');
+      if (q.workout.isNotEmpty) b.writeln('  - 운동: ${workoutText(q)}');
     }
     b.writeln();
   }
@@ -147,8 +148,12 @@ String questLine(Quest q) {
         '체크인 ${q.checkins.length}/${q.requiredDays}일 (${q.windowDays}일 중)');
   }
   if (q.deadline != null) parts.add('기한 ${q.deadline}');
+  if (q.workout.isNotEmpty) parts.add('운동 기록: ${workoutText(q)}');
   return parts.join(' · ');
 }
+
+/// 운동 기록 한 줄 (`벤치프레스 60kg × 10회 × 3세트, 턱걸이 × 8회 × 3세트`).
+String workoutText(Quest q) => q.workout.map((w) => w.summary).join(', ');
 
 /// Claude에게 넘길 상태 파일 (들여쓰기 JSON).
 String exportStateJson(GameState s) =>

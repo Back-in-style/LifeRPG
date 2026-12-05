@@ -107,6 +107,9 @@ class GameController extends AsyncNotifier<GameState> {
   Future<EngineResult> closeDaily() =>
       _run((s, now) => _engine.closeDaily(s, now));
 
+  Future<EngineResult> setWorkout(int id, List<WorkoutEntry> entries) =>
+      _run((s, now) => _engine.setWorkout(s, id, entries, now));
+
   Future<EngineResult> giveUp(int id) =>
       _run((s, now) => _engine.giveUp(s, id, now));
 
